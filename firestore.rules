@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function adminDoc() {
+      return /databases/$(database)/documents/meta/admin;
+    }
+    function isAdmin() {
+      return request.auth != null
+        && exists(adminDoc())
+        && get(adminDoc()).data.uid == request.auth.uid;
+    }
+
+    // Holds only the admin uid. Readable so the site knows whether setup is done.
+    // Can be created once (first-run "Set up admin"), never changed from the client.
+    match /meta/admin {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && !exists(adminDoc());
+      allow update, delete: if false;
+    }
+
+    match /cars/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Visitors can submit enquiries; only the admin can read/manage them.
+    match /leads/{id} {
+      allow create: if request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() < 200
+        && request.resource.data.type is string
+        && request.resource.data.status == 'new';
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}
