@@ -1,12 +1,31 @@
-export const money = (n, currency = 'USD') => {
+export const money = (n, currency = 'NGN') => {
   try {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n || 0);
+    return new Intl.NumberFormat(currency === 'NGN' ? 'en-NG' : 'en-US', {
+      style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: 0,
+    }).format(n || 0);
   } catch {
     return `${currency} ${Number(n || 0).toLocaleString()}`;
   }
 };
 
+/** Short price for tight spots: ₦32.5m, ₦850k. */
+export const moneyShort = (n, currency = 'NGN') => {
+  const v = Number(n || 0);
+  const sym = currency === 'NGN' ? '₦' : `${currency} `;
+  if (v >= 1e9) return `${sym}${+(v / 1e9).toFixed(1)}bn`;
+  if (v >= 1e6) return `${sym}${+(v / 1e6).toFixed(1)}m`;
+  if (v >= 1e3) return `${sym}${Math.round(v / 1e3)}k`;
+  return money(v, currency);
+};
+
 export const num = (n) => Number(n || 0).toLocaleString('en-US');
+
+/** Distance unit used across the site. */
+export const DIST = 'km';
+export const km = (n) => `${num(n)} ${DIST}`;
+
+/** Condition labels used by Nigerian buyers. */
+export const CONDITIONS = ['Brand New', 'Foreign Used', 'Nigerian Used'];
 
 export const carTitle = (c) => (c ? `${c.year} ${c.make} ${c.model}` : '');
 

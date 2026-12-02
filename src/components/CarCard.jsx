@@ -27,7 +27,7 @@ export default function CarCard({ car, className = '' }) {
         <div className="car-media">
           <div className="car-badges">
             {car.status === 'available' && isNew && <span className="badge accent">New arrival</span>}
-            {car.condition === 'Certified' && car.status === 'available' && <span className="badge">Certified</span>}
+            {car.condition && car.status !== 'sold' && <span className="badge">{car.condition}</span>}
             <StatusBadge status={car.status} />
           </div>
           {car.images?.[0] ? (
@@ -45,7 +45,7 @@ export default function CarCard({ car, className = '' }) {
             <div className="car-price">{money(car.price, settings.currency)}</div>
           </div>
           <div className="car-specs">
-            <span className="chip"><Gauge size={13} /> {num(car.mileage)} mi</span>
+            <span className="chip"><Gauge size={13} /> {num(car.mileage)} km</span>
             <span className="chip"><Fuel size={13} /> {car.fuel}</span>
             <span className="chip"><Cog size={13} /> {car.transmission}</span>
           </div>

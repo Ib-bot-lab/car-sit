@@ -55,7 +55,7 @@ export default function LeadForm({ type = 'contact', car, defaultMessage = '', s
       <div className="grid-2">
         <div className="field">
           <label htmlFor={`${type}-phone`}>Phone</label>
-          <input id={`${type}-phone`} name="phone" className="input" placeholder="+1 555 000 0000" autoComplete="tel" type="tel" />
+          <input id={`${type}-phone`} name="phone" className="input" placeholder="+234 800 000 0000" autoComplete="tel" type="tel" />
         </div>
         <div className="field">
           <label htmlFor={`${type}-email`}>Email</label>

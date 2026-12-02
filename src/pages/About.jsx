@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useStore } from '../context/Store';
 import { SplitText, WordReveal, Counter, useReveal } from '../lib/motion';
-import { ABOUT_IMAGE, u } from '../data/demo';
+import { ABOUT_IMAGE, CITY_IMAGE } from '../data/demo';
 
 const TEAM = [
-  { n: 'Marco Bellini', r: 'Founder & Head buyer', i: 'MB' },
-  { n: 'Lena Hart', r: 'Sales director', i: 'LH' },
-  { n: 'Ade Okafor', r: 'Master technician', i: 'AO' },
-  { n: 'Priya Shah', r: 'Finance manager', i: 'PS' },
+  { n: 'Babatunde Okafor', r: 'Founder & Head buyer', i: 'BO' },
+  { n: 'Ngozi Eze', r: 'Sales director', i: 'NE' },
+  { n: 'Musa Ibrahim', r: 'Master technician', i: 'MI' },
+  { n: 'Kemi Adebayo', r: 'Finance manager', i: 'KA' },
 ];
 
 export default function About() {
@@ -61,7 +61,7 @@ export default function About() {
 
       <section className="container" style={{ paddingBottom: 80 }}>
         <div className="cta-card reveal" style={{ minHeight: '50vh' }}>
-          <img className="bg" src={u('1503376780353-7e6692767b70', 1800)} alt="" loading="lazy" />
+          <img className="bg" src={CITY_IMAGE} alt="" loading="lazy" />
           <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'end', gap: 20, flexWrap: 'wrap' }}>
             <h2 className="display h-lg">Come say <span className="serif-i accent" style={{ textTransform: 'none' }}>hello.</span></h2>
             <Link to="/contact" className="btn btn-light">Visit us <span className="arrow">→</span></Link>

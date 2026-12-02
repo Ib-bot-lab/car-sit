@@ -9,7 +9,7 @@ import { money, num } from '../lib/format';
 const ROWS = [
   ['Price', (c, cur) => money(c.price, cur), 'min', (c) => c.price],
   ['Year', (c) => c.year, 'max', (c) => c.year],
-  ['Mileage', (c) => `${num(c.mileage)} mi`, 'min', (c) => c.mileage],
+  ['Mileage', (c) => `${num(c.mileage)} km`, 'min', (c) => c.mileage],
   ['Power', (c) => (c.horsepower ? `${c.horsepower} hp` : '—'), 'max', (c) => c.horsepower || 0],
   ['Engine', (c) => c.engine || '—'],
   ['Fuel', (c) => c.fuel],

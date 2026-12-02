@@ -9,7 +9,7 @@ import { money, num } from '../lib/format';
 const FUELS = ['Petrol', 'Diesel', 'Hybrid', 'Electric'];
 const TRANS = ['Automatic', 'Manual'];
 const BODIES = ['SUV', 'Sedan', 'Coupe', 'Hatchback', 'Pickup', 'Convertible', 'Van', 'Classic'];
-const CONDS = ['New', 'Certified', 'Used'];
+const CONDS = ['Brand New', 'Foreign Used', 'Nigerian Used'];
 const SORTS = {
   newest: { label: 'Newest first', fn: (a, b) => (b.createdAt || 0) - (a.createdAt || 0) },
   'price-asc': { label: 'Price: low to high', fn: (a, b) => a.price - b.price },
@@ -44,8 +44,8 @@ export default function Inventory() {
     setParams(p, { replace: true });
   };
 
-  const priceCap = useMemo(() => Math.max(50000, ...cars.map((c) => c.price || 0)), [cars]);
-  const mileCap = useMemo(() => Math.max(50000, ...cars.map((c) => c.mileage || 0)), [cars]);
+  const priceCap = useMemo(() => Math.max(10000000, ...cars.map((c) => c.price || 0)), [cars]);
+  const mileCap = useMemo(() => Math.max(100000, ...cars.map((c) => c.mileage || 0)), [cars]);
   const makes = useMemo(() => [...new Set(cars.map((c) => c.make))].sort(), [cars]);
   const models = useMemo(() => [...new Set(cars.filter((c) => !get('make') || c.make === get('make')).map((c) => c.model))].sort(), [cars, params]);
   const years = useMemo(() => [...new Set(cars.map((c) => c.year))].sort((a, b) => b - a), [cars]);
@@ -114,13 +114,13 @@ export default function Inventory() {
           </div>
           <div className="field">
             <h4>Max price</h4>
-            <input type="range" min={10000} max={priceCap} step={1000} value={max} onChange={(e) => set('max', e.target.value >= priceCap ? '' : e.target.value)} />
+            <input type="range" min={1000000} max={priceCap} step={500000} value={max} onChange={(e) => set('max', e.target.value >= priceCap ? '' : e.target.value)} />
             <div className="range-row"><span>Up to</span><b>{money(max, settings.currency)}</b></div>
           </div>
           <div className="field">
             <h4>Max mileage</h4>
-            <input type="range" min={1000} max={mileCap} step={1000} value={maxMiles} onChange={(e) => set('miles', e.target.value >= mileCap ? '' : e.target.value)} />
-            <div className="range-row"><span>Up to</span><b>{num(maxMiles)} mi</b></div>
+            <input type="range" min={5000} max={mileCap} step={5000} value={maxMiles} onChange={(e) => set('miles', e.target.value >= mileCap ? '' : e.target.value)} />
+            <div className="range-row"><span>Up to</span><b>{num(maxMiles)} km</b></div>
           </div>
           <div className="field">
             <h4>Year from</h4>
@@ -143,12 +143,12 @@ export default function Inventory() {
         <main>
           <div className="inv-bar">
             <div className="inv-count"><b>{results.length}</b> {results.length === 1 ? 'car' : 'cars'} found</div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <div style={{ position: 'relative' }}>
+            <div className="inv-tools">
+              <div className="inv-search">
                 <Search size={15} style={{ position: 'absolute', left: 14, top: 17, opacity: 0.5 }} />
-                <input className="input" style={{ paddingLeft: 38, width: 220 }} placeholder="Search…" value={get('q')} onChange={(e) => set('q', e.target.value)} aria-label="Search cars" />
+                <input className="input" style={{ paddingLeft: 38 }} placeholder="Search…" value={get('q')} onChange={(e) => set('q', e.target.value)} aria-label="Search cars" />
               </div>
-              <select className="select" style={{ width: 210 }} value={sort} onChange={(e) => set('sort', e.target.value === 'newest' ? '' : e.target.value)} aria-label="Sort">
+              <select className="select inv-sort" value={sort} onChange={(e) => set('sort', e.target.value === 'newest' ? '' : e.target.value)} aria-label="Sort">
                 {Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
               </select>
               <button className="btn btn-ghost filters-toggle" onClick={() => setOpen(true)}>

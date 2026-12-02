@@ -66,18 +66,18 @@ export default function Sell() {
                 extra={
                   <>
                     <div className="grid-3">
-                      <div className="field"><label>Make</label><input name="carMake" className="input" placeholder="e.g. Audi" /></div>
-                      <div className="field"><label>Model</label><input name="carModel" className="input" placeholder="e.g. A4" /></div>
+                      <div className="field"><label>Make</label><input name="carMake" className="input" placeholder="e.g. Toyota" /></div>
+                      <div className="field"><label>Model</label><input name="carModel" className="input" placeholder="e.g. Corolla" /></div>
                       <div className="field"><label>Year</label><input name="carYear" type="number" className="input" placeholder="2019" /></div>
                     </div>
                     <div className="grid-2">
-                      <div className="field"><label>Mileage</label><input name="carMileage" type="number" className="input" placeholder="42000" /></div>
+                      <div className="field"><label>Mileage (km)</label><input name="carMileage" type="number" className="input" placeholder="85000" /></div>
                       <div className="field">
                         <label>Condition</label>
                         <select name="carCondition" className="select"><option>Excellent</option><option>Good</option><option>Fair</option><option>Needs work</option></select>
                       </div>
                     </div>
-                    <div className="field"><label>Asking price (optional)</label><input name="askingPrice" type="number" className="input" placeholder="25000" /></div>
+                    <div className="field"><label>Asking price in ₦ (optional)</label><input name="askingPrice" type="number" className="input" placeholder="12000000" /></div>
                     <div className="field">
                       <label>Photos (up to 4)</label>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

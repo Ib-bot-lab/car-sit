@@ -10,27 +10,27 @@ import { SplitText, useReveal } from '../lib/motion';
 import { money, num, carTitle, monthlyPayment, waLink, telLink } from '../lib/format';
 
 function LoanCalc({ price, currency }) {
-  const [down, setDown] = useState(Math.round(price * 0.2));
-  const [rate, setRate] = useState(5.9);
-  const [term, setTerm] = useState(60);
+  const [down, setDown] = useState(Math.round((price * 0.3) / 100000) * 100000);
+  const [rate, setRate] = useState(24);
+  const [term, setTerm] = useState(36);
   const pay = monthlyPayment(price - down, rate, term);
   return (
     <div className="panel">
       <span className="eyebrow">Estimate your payment</span>
-      <div className="calc-out" style={{ margin: '14px 0 4px', fontSize: 56 }}>
+      <div className="calc-out" style={{ margin: '14px 0 4px', fontSize: 'clamp(38px, 4vw, 56px)' }}>
         {money(pay, currency)}<span className="serif-i muted" style={{ fontSize: 22 }}> /mo</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 18 }}>
         <div className="field">
           <div className="range-row"><span>Down payment</span><b>{money(down, currency)}</b></div>
-          <input type="range" min={0} max={price} step={500} value={down} onChange={(e) => setDown(+e.target.value)} />
+          <input type="range" min={0} max={price} step={100000} value={down} onChange={(e) => setDown(+e.target.value)} />
         </div>
         <div className="field">
           <div className="range-row"><span>Interest rate</span><b>{rate}%</b></div>
-          <input type="range" min={0} max={15} step={0.1} value={rate} onChange={(e) => setRate(+e.target.value)} />
+          <input type="range" min={5} max={40} step={0.5} value={rate} onChange={(e) => setRate(+e.target.value)} />
         </div>
         <div className="pills">
-          {[36, 48, 60, 72].map((t) => (
+          {[12, 24, 36, 48, 60].map((t) => (
             <button key={t} className={`pill ${term === t ? 'on' : ''}`} onClick={() => setTerm(t)}>{t} mo</button>
           ))}
         </div>
@@ -105,7 +105,7 @@ export default function CarDetail() {
   const specs = [
     ['Make', car.make], ['Model', car.model], ['Year', car.year], ['Body type', car.bodyType],
     ['Engine', car.engine], ['Horsepower', car.horsepower && `${car.horsepower} hp`], ['Transmission', car.transmission],
-    ['Drivetrain', car.drivetrain], ['Fuel', car.fuel], ['Mileage', `${num(car.mileage)} mi`], ['Color', car.color],
+    ['Drivetrain', car.drivetrain], ['Fuel', car.fuel], ['Mileage', `${num(car.mileage)} km`], ['Color', car.color],
     ['Seats', car.seats], ['Doors', car.doors], ['Condition', car.condition], ['VIN', car.vin],
   ].filter(([, v]) => v !== undefined && v !== '' && v !== null);
 
@@ -145,7 +145,7 @@ export default function CarDetail() {
 
             <div className="spec-strip reveal">
               <div><small>Year</small><b>{car.year}</b></div>
-              <div><small>Mileage</small><b>{num(car.mileage)} mi</b></div>
+              <div><small>Mileage</small><b>{num(car.mileage)} km</b></div>
               <div><small>Fuel</small><b>{car.fuel}</b></div>
               <div><small>Gearbox</small><b>{car.transmission}</b></div>
               <div><small>Power</small><b>{car.horsepower ? `${car.horsepower} hp` : '—'}</b></div>
@@ -185,9 +185,9 @@ export default function CarDetail() {
                   <Heart size={16} fill={saved ? 'currentColor' : 'none'} />
                 </button>
               </div>
-              <div className="display accent" style={{ fontSize: 64, lineHeight: 1, margin: '6px 0 6px' }}>{money(car.price, settings.currency)}</div>
+              <div className="display accent" style={{ fontSize: 'clamp(40px, 4.4vw, 60px)', lineHeight: 1, margin: '6px 0 6px' }}>{money(car.price, settings.currency)}</div>
               <div className="muted" style={{ fontSize: 14, marginBottom: 20 }}>
-                or about {money(monthlyPayment(car.price * 0.8, 5.9, 60), settings.currency)}/mo with 20% down
+                or about {money(monthlyPayment(car.price * 0.7, 24, 36), settings.currency)}/mo with 30% down
               </div>
               {car.status === 'sold' ? (
                 <div className="notice bad">This car has been sold. <Link to="/cars" style={{ textDecoration: 'underline' }}>See similar cars</Link></div>

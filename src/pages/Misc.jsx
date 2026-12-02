@@ -6,11 +6,13 @@ import { SplitText, useReveal } from '../lib/motion';
 
 export const FAQS = [
   ['Are your cars inspected?', 'Every car goes through a 150-point inspection by our technicians, a full service if it needs one, and a professional detail before it is listed.'],
-  ['Do you offer a warranty?', 'Yes. Used cars come with a 12-month powertrain warranty, and you can extend coverage up to 5 years at purchase.'],
+  ['What is the difference between Foreign Used and Nigerian Used?', 'Foreign Used (Tokunbo) cars were imported and are being registered in Nigeria for the first time. Nigerian Used cars have already been driven here. We check the history and papers of both.'],
+  ['Are customs papers genuine?', 'Yes. Every imported car comes with verified customs duty papers, and we help you confirm them before you pay.'],
+  ['Do you offer a warranty?', 'Yes. Every car comes with a 6-month engine and gearbox warranty. Brand new cars keep their full dealer warranty.'],
   ['Can I trade in my current car?', 'Absolutely. Send your details through the Sell page and you will receive a written offer within 24 hours. The value can go straight toward your next car.'],
-  ['How does financing work?', 'We work with several lenders to find you the best rate. Apply online in minutes and most decisions arrive the same day.'],
-  ['Do you deliver?', 'Yes, nationwide. Local delivery is free; for longer distances we use enclosed transport at cost.'],
-  ['What documents do I need to buy?', 'A valid driver’s license, proof of insurance and, if financing, proof of income and address. We handle registration and title for you.'],
+  ['How does financing work?', 'We work with Nigerian banks and trusted lenders. Pay from 30% down, spread the rest over up to 5 years, and get a decision within 48 hours.'],
+  ['Do you deliver?', 'Yes, anywhere in Nigeria. Delivery within Lagos is free; for other states we arrange a driver or car carrier at cost.'],
+  ['What documents do I need to buy?', 'A valid ID (NIN, international passport or driver’s licence). We handle plate numbers, vehicle licence, proof of ownership and insurance for you.'],
   ['Can I reserve a car?', 'Yes. A small refundable deposit holds a car for 72 hours while you arrange financing or a viewing.'],
 ];
 

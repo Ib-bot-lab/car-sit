@@ -1,14 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Search, ShieldCheck, Wrench, Truck, BadgeDollarSign } from 'lucide-react';
+import { ArrowUpRight, Search, ShieldCheck, Wrench, Truck, Banknote } from 'lucide-react';
 import { useStore } from '../context/Store';
 import CarCard from '../components/CarCard';
 import { SplitText, WordReveal, Counter, useReveal, gsap, ScrollTrigger, prefersReduced, useMagnetic } from '../lib/motion';
 import { money } from '../lib/format';
 import { HERO_IMAGE, ABOUT_IMAGE, SELL_IMAGE } from '../data/demo';
 
-const BODY_TYPES = ['SUV', 'Sedan', 'Coupe', 'Hatchback', 'Pickup', 'Classic'];
-const BRANDS = ['Porsche', 'Lamborghini', 'Mercedes-AMG', 'McLaren', 'BMW', 'Audi', 'Tesla', 'Ford', 'Toyota', 'Chevrolet'];
+const BODY_TYPES = ['SUV', 'Sedan', 'Pickup', 'Van', 'Classic'];
+const BRANDS = ['Toyota', 'Lexus', 'Honda', 'Mercedes-Benz', 'Hyundai', 'Kia', 'Nissan', 'Ford', 'Peugeot', 'Innoson'];
 
 const SLIDE_MS = 6000;
 
@@ -159,7 +159,7 @@ function Hero({ ready }) {
             <small>Budget</small>
             <select value={max} onChange={(e) => setMax(e.target.value)}>
               <option value="">Any price</option>
-              {[30000, 50000, 100000, 200000].map((p) => (
+              {[10000000, 20000000, 40000000, 80000000].map((p) => (
                 <option key={p} value={p}>Under {money(p, settings.currency)}</option>
               ))}
             </select>
@@ -171,7 +171,7 @@ function Hero({ ready }) {
         <div className="container hx-stats">
           <div><b>{available.length}</b> cars in stock</div>
           <div><b>150</b> point inspection</div>
-          <div><b>3.9%</b> APR from</div>
+          <div><b>100%</b> customs cleared</div>
           <div><b>24h</b> trade-in offer</div>
         </div>
       </div>
@@ -200,18 +200,19 @@ function Showcase() {
 
   useLayoutEffect(() => {
     if (!featured.length || prefersReduced()) return;
-    // Desktop: pin the section and translate the row as you scroll down.
-    // Phones/tablets: no pin, the row is a native swipeable carousel (see .h-scroll CSS).
+    // Pin the section and slide the row sideways as you scroll down (all screen sizes).
     const mm = gsap.matchMedia();
-    mm.add('(min-width: 900px)', () => {
-      const dist = () => Math.max(0, track.current.scrollWidth - window.innerWidth);
-      gsap.to(track.current, {
+    mm.add({ isMobile: '(max-width: 899px)', isDesktop: '(min-width: 900px)' }, (ctx) => {
+      const { isMobile } = ctx.conditions;
+      const dist = () => Math.max(0, track.current.scrollWidth - document.documentElement.clientWidth);
+      const slide = gsap.to(track.current, {
         x: () => -dist(),
         ease: 'none',
         scrollTrigger: {
           trigger: wrap.current,
-          start: 'top top',
-          end: () => `+=${dist()}`,
+          start: isMobile ? 'center center' : 'top top',
+          // Phones scroll a little further per card so the motion doesn't feel rushed.
+          end: () => `+=${dist() * (isMobile ? 1.3 : 1)}`,
           scrub: 0.6,
           pin: true,
           invalidateOnRefresh: true,
@@ -219,6 +220,17 @@ function Showcase() {
           // Measure this pin before any trigger below it, so their positions include the pin's extra scroll space.
           refreshPriority: 1,
         },
+      });
+      // Each card tilts and scales into place as it slides in from the right.
+      gsap.utils.toArray('.h-card', wrap.current).forEach((card) => {
+        gsap.fromTo(
+          card,
+          { scale: 0.86, rotate: 4, opacity: 0.35, y: 30 },
+          {
+            scale: 1, rotate: 0, opacity: 1, y: 0, ease: 'power2.out',
+            scrollTrigger: { trigger: card, containerAnimation: slide, start: 'left 100%', end: 'left 55%', scrub: true },
+          },
+        );
       });
     });
     ScrollTrigger.sort();
@@ -244,25 +256,84 @@ function Showcase() {
   );
 }
 
+// ── 150-point "speedometer" ──────────────────────────────────────────────
+// A gauge sweeps 0 → 150 as you scroll, accelerating like a car gaining speed,
+// shakes at the redline, then the gauge rushes past and the photo fills the screen.
+const GAUGE_MAX = 150;
+const SWEEP = 240; // degrees of travel, from -120° (0) to +120° (150)
+const REDLINE = 130;
+const ORB_CHECKS = ['Engine & gearbox', 'Chassis & brakes', 'Electrics & tech', 'Certified by master techs'];
+
+const gAngle = (v) => -SWEEP / 2 + (v / GAUGE_MAX) * SWEEP;
+const gPoint = (v, r) => {
+  const a = (gAngle(v) * Math.PI) / 180;
+  return [100 + r * Math.sin(a), 100 - r * Math.cos(a)];
+};
+const gArc = (from, to, r) => {
+  const [x1, y1] = gPoint(from, r);
+  const [x2, y2] = gPoint(to, r);
+  const large = ((to - from) / GAUGE_MAX) * SWEEP > 180 ? 1 : 0;
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+};
+const TICKS = Array.from({ length: GAUGE_MAX / 5 + 1 }, (_, i) => i * 5);
+
 function Orb() {
   const ref = useRef(null);
+  const num = useRef(null);
   useLayoutEffect(() => {
-    if (prefersReduced()) return;
+    const ticks = [...ref.current.querySelectorAll('[data-v]')];
+    const gauge = ref.current.querySelector('.gauge');
+    const paint = (v) => {
+      if (num.current) num.current.textContent = Math.round(v);
+      ticks.forEach((t) => t.classList.toggle('lit', Number(t.dataset.v) <= v + 0.5));
+      gauge.classList.toggle('redline', v >= REDLINE);
+    };
+    if (prefersReduced()) {
+      paint(GAUGE_MAX);
+      gsap.set(ref.current.querySelector('.gauge-needle'), { rotation: SWEEP / 2, svgOrigin: '100 100' });
+      gsap.set(ref.current.querySelector('.gauge-fill'), { strokeDashoffset: 0 });
+      return;
+    }
+    paint(0);
     const ctx = gsap.context(() => {
+      const speed = { v: 0 };
       const tl = gsap.timeline({
+        defaults: { ease: 'none' },
         scrollTrigger: {
           trigger: ref.current,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.6,
+          scrub: 0.5,
           invalidateOnRefresh: true,
           refreshPriority: -1,
         },
       });
-      tl.to('.orb', { width: '100vw', height: '100vh', borderRadius: 0, ease: 'power2.inOut' })
-        .to('.orb img', { scale: 1, ease: 'none' }, 0)
-        .fromTo('.orb-text', { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, ease: 'power2.out' }, 0.2)
-        .fromTo('.orb-caption', { opacity: 0, y: 20 }, { opacity: 1, y: 0 }, 0.6);
+      const gaugeEl = ref.current.querySelector('.gauge');
+      // How much the dial must grow to cover the whole screen.
+      const coverScale = () => Math.hypot(window.innerWidth, window.innerHeight) / gaugeEl.offsetWidth;
+
+      // 1. Accelerate 0 → 150: slow off the line, then faster and faster (power2.in).
+      tl.to(speed, { v: GAUGE_MAX, duration: 0.45, ease: 'power2.in', onUpdate: () => paint(speed.v) }, 0)
+        .fromTo('.gauge-needle', { rotation: -SWEEP / 2, svgOrigin: '100 100' }, { rotation: SWEEP / 2, svgOrigin: '100 100', duration: 0.45, ease: 'power2.in' }, 0)
+        .fromTo('.gauge-fill', { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 0.45, ease: 'power2.in' }, 0)
+        // Speed lines and image zoom build up with the speed.
+        .fromTo('.speed-lines', { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1.15, duration: 0.45, ease: 'power3.in' }, 0)
+        .fromTo('.orb img', { scale: 1.4 }, { scale: 1.1, duration: 0.45, ease: 'power2.in' }, 0)
+        // 2. Hold at 150 on the redline (0.45 → 0.58) — the dial shakes while it sits there.
+        // 3. Then the circle expands and takes over the page, the dial growing with it.
+        // The circle grows to the screen's diagonal so it covers every corner, in lock-step with the dial.
+        // fromTo (not to) so a window resize / refresh always rebuilds from the resting size, never a half-way state.
+        .fromTo('.orb',
+          { width: () => gaugeEl.offsetWidth, height: () => gaugeEl.offsetWidth },
+          { width: () => gaugeEl.offsetWidth * coverScale(), height: () => gaugeEl.offsetWidth * coverScale(), duration: 0.28, ease: 'power2.inOut' }, 0.58)
+        .fromTo('.orb img', { scale: 1.1 }, { scale: 1, duration: 0.28, ease: 'power2.inOut', immediateRender: false }, 0.58)
+        .fromTo('.gauge', { scale: 1 }, { scale: coverScale, duration: 0.28, ease: 'power2.inOut' }, 0.58)
+        .fromTo('.gauge', { opacity: 1 }, { opacity: 0, duration: 0.12, immediateRender: false }, 0.7)
+        .to('.speed-lines', { opacity: 0, duration: 0.14 }, 0.58)
+        .fromTo('.orb-text', { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.12, ease: 'power2.out' }, 0.76)
+        // 4. Checklist slides up.
+        .to('.orb-check', { opacity: 1, y: 0, duration: 0.06, stagger: 0.03, ease: 'power2.out' }, 0.88);
+      gsap.set('.orb-check', { opacity: 0, y: 30 });
     }, ref);
     return () => ctx.revert();
   }, []);
@@ -270,16 +341,51 @@ function Orb() {
   return (
     <section className="orb-section" ref={ref}>
       <div className="orb-sticky">
+        <div className="speed-lines" aria-hidden="true" />
         <div className="orb">
           <img src={ABOUT_IMAGE} alt="" loading="lazy" />
         </div>
+        <div className="gauge" aria-hidden="true">
+          <svg viewBox="0 0 200 200">
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stopColor="#60a5fa" />
+                <stop offset="0.7" stopColor="#2563eb" />
+                <stop offset="1" stopColor="#f43f5e" />
+              </linearGradient>
+            </defs>
+            <path className="gauge-track" d={gArc(0, GAUGE_MAX, 88)} />
+            <path className="gauge-fill" d={gArc(0, GAUGE_MAX, 88)} pathLength="100" />
+            <path className="gauge-red" d={gArc(REDLINE, GAUGE_MAX, 80)} />
+            {TICKS.map((v) => {
+              const major = v % 10 === 0;
+              const [x1, y1] = gPoint(v, major ? 72 : 75);
+              const [x2, y2] = gPoint(v, 80);
+              return <line key={v} data-v={v} className={`gauge-tick ${major ? 'major' : ''} ${v >= REDLINE ? 'hot' : ''}`} x1={x1} y1={y1} x2={x2} y2={y2} />;
+            })}
+            {TICKS.filter((v) => v % 10 === 0).map((v) => {
+              const [x, y] = gPoint(v, 62);
+              return <text key={v} data-v={v} className={`gauge-num ${v >= REDLINE ? 'hot' : ''}`} x={x} y={y}>{v}</text>;
+            })}
+            <g className="gauge-needle">
+              <path d="M 98.2 104 L 100 26 L 101.8 104 Z" />
+            </g>
+            <circle className="gauge-cap" cx="100" cy="100" r="7" />
+            <circle className="gauge-cap-dot" cx="100" cy="100" r="2.5" />
+          </svg>
+          <div className="gauge-readout">
+            <b ref={num}>0</b>
+            <span>points checked</span>
+          </div>
+        </div>
         <div className="orb-text">
           <h2 className="display h-xl">150-point</h2>
-          <div className="serif-i" style={{ fontSize: 'clamp(30px, 4vw, 64px)' }}>inspection on every car.</div>
+          <div className="serif-i orb-sub">inspection on every car.</div>
         </div>
         <div className="orb-caption">
-          <span>Engine · Chassis · Electrics</span>
-          <span>Certified by master techs</span>
+          {ORB_CHECKS.map((c) => (
+            <span key={c} className="orb-check"><i>✓</i> {c}</span>
+          ))}
         </div>
       </div>
     </section>
@@ -287,16 +393,16 @@ function Orb() {
 }
 
 const WHY = [
-  { icon: ShieldCheck, t: 'Certified & warrantied', d: '12-month powertrain warranty and a full history report on every car we sell.' },
-  { icon: BadgeDollarSign, t: 'Honest pricing', d: 'Priced against live market data. No hidden fees, no pressure, no games.' },
+  { icon: ShieldCheck, t: 'Cleared & documented', d: 'Every car comes with genuine customs papers, a clean history check and a 6-month engine and gearbox warranty.' },
+  { icon: Banknote, t: 'Honest naira pricing', d: 'Priced against the real Lagos and Abuja market. No hidden fees, no pressure, no games.' },
   { icon: Wrench, t: 'In-house workshop', d: 'Our technicians inspect, service and detail each car before it reaches the floor.' },
-  { icon: Truck, t: 'Delivered to you', d: 'Buy online or in person, then we bring it to your driveway anywhere in the country.' },
+  { icon: Truck, t: 'Delivered to you', d: 'Buy online or in person, then we bring it to your driveway anywhere in Nigeria.' },
 ];
 
 const QUOTES = [
-  { q: 'Smoothest car purchase I have ever had. The car was exactly as described, down to the last scratch.', n: 'Daniel K.', r: 'Bought a 911' },
-  { q: 'They gave me a fair trade-in offer in a day and handled every bit of the paperwork.', n: 'Amara O.', r: 'Traded in & upgraded' },
-  { q: 'Financing was approved the same afternoon. Zero pressure, just good people who love cars.', n: 'Chris T.', r: 'Bought an M5' },
+  { q: 'Smoothest car purchase I have ever had. The Camry was exactly as described, papers complete, no stories.', n: 'Emeka N.', r: 'Bought a Camry' },
+  { q: 'They gave me a fair price for my old Corolla in one day and handled every bit of the paperwork.', n: 'Amara O.', r: 'Swapped up to a Highlander' },
+  { q: 'I paid 30% and drove my RX home the same week. Zero pressure, just good people who love cars.', n: 'Funmi A.', r: 'Bought a Lexus RX' },
 ];
 
 export default function Home({ ready }) {

@@ -9,7 +9,7 @@ import { money } from '../lib/format';
 const EMPTY = {
   make: '', model: '', year: new Date().getFullYear(), price: '', mileage: '',
   fuel: 'Petrol', transmission: 'Automatic', bodyType: 'Sedan', color: '', engine: '',
-  horsepower: '', drivetrain: 'FWD', seats: 5, doors: 4, condition: 'Used', vin: '',
+  horsepower: '', drivetrain: 'FWD', seats: 5, doors: 4, condition: 'Foreign Used', vin: '',
   status: 'available', featured: false, description: '', features: [], images: [],
 };
 
@@ -18,7 +18,7 @@ const OPTIONS = {
   transmission: ['Automatic', 'Manual'],
   bodyType: ['SUV', 'Sedan', 'Coupe', 'Hatchback', 'Pickup', 'Convertible', 'Van', 'Classic'],
   drivetrain: ['FWD', 'RWD', 'AWD', '4WD'],
-  condition: ['New', 'Certified', 'Used'],
+  condition: ['Brand New', 'Foreign Used', 'Nigerian Used'],
   status: ['available', 'reserved', 'sold'],
 };
 
@@ -194,13 +194,13 @@ export default function CarEditor() {
           <div className="panel">
             <span className="eyebrow">Basics</span>
             <div className="grid-3">
-              {field('make', 'Make *', { placeholder: 'Porsche' })}
-              {field('model', 'Model *', { placeholder: '911 Carrera' })}
+              {field('make', 'Make *', { placeholder: 'Toyota' })}
+              {field('model', 'Model *', { placeholder: 'Camry XSE' })}
               {field('year', 'Year *', { type: 'number', min: 1900, max: 2100 })}
             </div>
             <div className="grid-3">
               {field('price', `Price (${settings.currency}) *`, { type: 'number', min: 0 })}
-              {field('mileage', 'Mileage (mi)', { type: 'number', min: 0 })}
+              {field('mileage', 'Mileage (km)', { type: 'number', min: 0 })}
               {field('color', 'Color', { placeholder: 'Guards Red' })}
             </div>
             <div className="field">

@@ -167,7 +167,7 @@ export function CarsList() {
                     </div>
                   </td>
                   <td>{money(c.price, settings.currency)}</td>
-                  <td className="muted">{num(c.mileage)} mi</td>
+                  <td className="muted">{num(c.mileage)} km</td>
                   <td>
                     <select className={`select status-select`} value={c.status} onChange={(e) => act(() => updateCar(c.id, { status: e.target.value }), `Marked ${e.target.value}`)} aria-label="Status">
                       <option value="available">Available</option>
@@ -289,7 +289,7 @@ export function Leads() {
 /* ─────────────────────────── Settings ─────────────────────────── */
 const SETTING_FIELDS = [
   ['name', 'Dealer name'], ['tagline', 'Tagline'], ['phone', 'Phone'], ['whatsapp', 'WhatsApp number (digits, with country code)'],
-  ['email', 'Email'], ['address', 'Address'], ['hours', 'Opening hours'], ['currency', 'Currency code (USD, EUR, NGN, AED…)'],
+  ['email', 'Email'], ['address', 'Address'], ['hours', 'Opening hours'], ['currency', 'Currency code (NGN, USD…)'],
   ['instagram', 'Instagram URL'], ['facebook', 'Facebook URL'],
   ['heroLine1', 'Hero line 1'], ['heroLine2', 'Hero line 2'], ['heroAccent', 'Hero accent (italic)'],
 ];
@@ -306,7 +306,7 @@ export function SettingsPage() {
     e.preventDefault();
     setBusy(true);
     try {
-      await saveSettings({ ...form, currency: form.currency.trim().toUpperCase() || 'USD' });
+      await saveSettings({ ...form, currency: form.currency.trim().toUpperCase() || 'NGN' });
       await refreshSettings();
       toast('Settings saved');
     } catch (err) {

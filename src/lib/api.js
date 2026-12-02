@@ -9,7 +9,7 @@ import {
 } from 'firebase/auth';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { db, auth, storage, isLive, hasStorage } from './firebase';
-import { DEMO_CARS, DEMO_LEADS, DEFAULT_SETTINGS } from '../data/demo';
+import { DEMO_CARS, DEMO_LEADS, DEFAULT_SETTINGS, DEMO_VERSION } from '../data/demo';
 
 export const mode = isLive ? 'live' : 'demo';
 
@@ -36,6 +36,18 @@ const write = (key, value) => {
     throw new Error('Browser storage is full. Use image URLs or smaller photos in demo mode.');
   }
 };
+// When the sample inventory changes, drop the copy an older version cached in this browser.
+if (!isLive) {
+  try {
+    if (localStorage.getItem('nova.demo.version') !== String(DEMO_VERSION)) {
+      [K.cars, K.leads, K.settings].forEach((k) => localStorage.removeItem(k));
+      localStorage.setItem('nova.demo.version', String(DEMO_VERSION));
+    }
+  } catch {
+    /* storage unavailable: fall back to in-memory defaults */
+  }
+}
+
 const demoCars = () => read(K.cars, null) ?? (write(K.cars, DEMO_CARS), DEMO_CARS);
 const demoLeads = () => read(K.leads, null) ?? (write(K.leads, DEMO_LEADS), DEMO_LEADS);
 const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
